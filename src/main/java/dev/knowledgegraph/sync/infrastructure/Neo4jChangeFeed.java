@@ -47,6 +47,8 @@ class Neo4jChangeFeed implements ChangeFeed {
         return new Change(
                 r.get("changeSeq").asLong(), r.get("noteId").asString(), r.get("seq").asInt(),
                 r.get("sourceId").asString(), r.get("url").asString(), r.get("title").asString(), r.get("text").asString(),
-                r.get("domains").asList(Value::asString), r.get("editedAt").asOffsetDateTime().toInstant());
+                r.get("domains").asList(Value::asString),
+                r.get("recordType").asString(""), // 기록 유형을 읽기 전에 저장한 판에는 없다
+                r.get("editedAt").asOffsetDateTime().toInstant());
     }
 }

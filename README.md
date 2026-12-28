@@ -35,7 +35,7 @@ security add-generic-password -s knowledge-graph -a notion-token -w
 security add-generic-password -s knowledge-graph -a notion-inbox-id -w
 ```
 
-수집함에서 읽는 속성은 제목, `한 줄 메모`, `분야`, `출처 링크`다. 제목 외에는 없어도 된다.
+수집함에서 읽는 속성은 제목, `한 줄 메모`, `분야`, `기록 유형`, `출처 링크`다. 제목 외에는 없어도 된다.
 
 ## 실행 (클라우드 서버)
 

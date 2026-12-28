@@ -52,20 +52,23 @@ class NotionClientTest {
                             "제목": {"type": "title", "title": [{"plain_text": "결제 "}, {"plain_text": "취소"}]},
                             "한 줄 메모": {"type": "rich_text", "rich_text": [{"plain_text": "READY에서 가능한가?"}]},
                             "출처 링크": {"type": "url", "url": null},
-                            "분야": {"type": "multi_select", "multi_select": [{"name": "Dev"}, {"name": "CS"}]}}},
+                            "분야": {"type": "multi_select", "multi_select": [{"name": "Dev"}, {"name": "CS"}]},
+                            "기록 유형": {"type": "select", "select": {"name": "학습"}},
+                            "작성 안내": {"type": "rich_text", "rich_text": [{"plain_text": "읽지 않는 도움말"}]}}},
                           {"id": "partial", "object": "page"}],
                          "has_more": true, "next_cursor": "next"}"""));
         server.expect(content().json("{\"start_cursor\": \"next\"}"))
                 .andRespond(json("""
                         {"results": [{"id": "b", "url": "https://notion.test/b", "last_edited_time": "2026-01-01T09:01:00.000Z",
-                          "in_trash": false, "properties": {"Name": {"type": "title", "title": []}}}],
+                          "in_trash": false, "properties": {"Name": {"type": "title", "title": []},
+                            "기록 유형": {"type": "select", "select": null}}}],
                          "has_more": false, "next_cursor": null}"""));
 
         assertThat(notion.editedSince(Instant.parse("2026-01-01T09:00:00Z"))).containsExactly(
                 new InboxPage("a", "https://notion.test/a", Instant.parse("2026-01-01T09:00:00Z"),
-                        "결제 취소", "READY에서 가능한가?", "", List.of("Dev", "CS")),
+                        "결제 취소", "READY에서 가능한가?", "", List.of("Dev", "CS"), "학습"),
                 new InboxPage("b", "https://notion.test/b", Instant.parse("2026-01-01T09:01:00Z"),
-                        "", "", "", List.of()));
+                        "", "", "", List.of(), ""));
         server.verify();
     }
 

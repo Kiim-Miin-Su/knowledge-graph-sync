@@ -62,13 +62,14 @@ class Neo4jNoteRepository implements NoteRepository {
                 DELETE previous
                 CREATE (n)-[:HAS_REVISION]->(r:Revision {
                     noteId: $id, seq: $seq, changeSeq: $change, hash: $hash,
-                    title: $title, text: $text, url: $url, domains: $domains,
+                    title: $title, text: $text, url: $url, domains: $domains, recordType: $recordType,
                     editedAt: $editedAt, capturedAt: $capturedAt})
                 CREATE (n)-[:CURRENT]->(r)
                 """, Values.parameters(
                 "provider", source.provider(), "externalId", source.externalId(),
                 "id", note.id(), "seq", note.revision(), "change", change, "hash", note.hash(),
                 "title", content.title(), "text", content.text(), "url", content.url(), "domains", content.domains(),
+                "recordType", content.recordType(),
                 "editedAt", content.editedAt().atOffset(ZoneOffset.UTC),
                 "capturedAt", clock.instant().atOffset(ZoneOffset.UTC))).consume();
     }

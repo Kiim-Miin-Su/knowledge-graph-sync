@@ -120,7 +120,7 @@ class NotionClient implements InboxSource {
         return new InboxPage(
                 text(page.path("id")), text(page.path("url")), Instant.parse(text(page.path("last_edited_time"))),
                 title, plain(properties.path("한 줄 메모").path("rich_text")), text(properties.path("출처 링크").path("url")),
-                domains);
+                domains, text(properties.path("기록 유형").path("select").path("name")));
     }
 
     private static String plain(JsonNode richText) {

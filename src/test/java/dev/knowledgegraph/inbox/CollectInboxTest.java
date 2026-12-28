@@ -34,6 +34,7 @@ class CollectInboxTest {
         inbox.add("a", "09:00", "본문");
         assertThat(run()).isEqualTo(new CollectInbox.Result(1, 0));
         assertThat(saved.getFirst().text()).isEqualTo("한 줄 메모\n\n본문\n\nhttps://example.com/ref");
+        assertThat(saved.getFirst().recordType()).isEqualTo("학습");
     }
 
     @Test
@@ -69,7 +70,7 @@ class CollectInboxTest {
 
     @Test
     void ignoresAnEmptyRow() {
-        inbox.pages.put("a", new InboxPage("a", "https://example.com/a", at("09:00"), " ", "", "", List.of()));
+        inbox.pages.put("a", new InboxPage("a", "https://example.com/a", at("09:00"), " ", "", "", List.of(), "학습"));
         inbox.bodies.put("a", "\n");
         assertThat(run()).isEqualTo(new CollectInbox.Result(0, 0));
         assertThat(saved).isEmpty();
@@ -105,7 +106,7 @@ class CollectInboxTest {
 
         void add(String id, String time, Object body) {
             pages.put(id, new InboxPage(id, "https://example.com/" + id, at(time), "제목", "한 줄 메모",
-                    "https://example.com/ref", List.of("Dev")));
+                    "https://example.com/ref", List.of("Dev"), "학습"));
             bodies.put(id, body);
         }
 

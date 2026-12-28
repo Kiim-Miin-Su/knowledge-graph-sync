@@ -31,8 +31,15 @@ class NoteTest {
 
     @Test
     void textMovedBetweenFieldsIsADifferentContent() {
-        var a = new SourceContent("ab", "c", "", List.of(), Instant.EPOCH);
-        var b = new SourceContent("a", "bc", "", List.of(), Instant.EPOCH);
+        var a = new SourceContent("ab", "c", "", List.of(), "", Instant.EPOCH);
+        var b = new SourceContent("a", "bc", "", List.of(), "", Instant.EPOCH);
+        assertThat(a.hash()).isNotEqualTo(b.hash());
+    }
+
+    @Test
+    void changedRecordTypeIsADifferentContent() {
+        var a = new SourceContent("제목", "글", "", List.of("Dev"), "", Instant.EPOCH);
+        var b = new SourceContent("제목", "글", "", List.of("Dev"), "학습", Instant.EPOCH);
         assertThat(a.hash()).isNotEqualTo(b.hash());
     }
 
@@ -43,6 +50,6 @@ class NoteTest {
     }
 
     private static SourceContent content(String text, String editedAt) {
-        return new SourceContent("제목", text, "https://example.com", List.of("Dev"), Instant.parse(editedAt));
+        return new SourceContent("제목", text, "https://example.com", List.of("Dev"), "학습", Instant.parse(editedAt));
     }
 }

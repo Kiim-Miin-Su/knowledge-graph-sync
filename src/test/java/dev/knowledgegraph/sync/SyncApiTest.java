@@ -66,6 +66,14 @@ class SyncApiTest {
     }
 
     @Test
+    void recordTypeIsDeliveredAndMayBeMissingInOldRevisions() {
+        save("a", "가");
+        save("b", "나");
+        run("MATCH (r:Revision {text: '나'}) REMOVE r.recordType");
+        assertThat(get("")).bodyJson().extractingPath("$.items[*].recordType").asArray().containsExactly("학습", "");
+    }
+
+    @Test
     void simultaneousCollectionsDoNotDuplicateOrSkip() throws Exception {
         List<Callable<Boolean>> writes = IntStream.range(0, 40)
                 .<Callable<Boolean>>mapToObj(i -> () -> save("page-" + i % 4, "본문 " + i % 8)).toList();
@@ -118,7 +126,7 @@ class SyncApiTest {
 
     private boolean save(String page, String text) {
         return notes.save(new SourceRef("notion", page),
-                new SourceContent("제목", text, "https://example.com/" + page, List.of("Dev"), Instant.EPOCH));
+                new SourceContent("제목", text, "https://example.com/" + page, List.of("Dev"), "학습", Instant.EPOCH));
     }
 
     private org.springframework.test.web.servlet.assertj.MvcTestResult get(String query) {

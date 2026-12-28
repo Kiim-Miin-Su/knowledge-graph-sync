@@ -78,7 +78,8 @@ public class CollectInbox {
                 .map(String::strip)
                 .filter(part -> !part.isEmpty())
                 .collect(Collectors.joining("\n\n"));
-        var content = new SourceContent(page.title().strip(), text, page.url(), page.domains(), page.editedAt());
+        var content = new SourceContent(
+                page.title().strip(), text, page.url(), page.domains(), page.recordType(), page.editedAt());
         return !content.isBlank() && notes.save(new SourceRef(source.provider(), page.id()), content);
     }
 
