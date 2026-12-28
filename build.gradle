@@ -29,6 +29,10 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
+tasks.named('bootJar') {
+    archiveFileName = 'knowledge-graph-sync.jar'
+}
+
 tasks.named('test') {
     useJUnitPlatform()
 }

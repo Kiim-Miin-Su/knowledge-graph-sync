@@ -20,7 +20,9 @@ git config core.hooksPath .githooks   # 커밋 전에 개인 노트와 토큰이
 ./run-local.sh
 ```
 
-처음 실행하면 Neo4j 비밀번호와 기기 토큰을 만들어 Keychain에 저장한다. 서버와 DB는 이 Mac 안에서만 접속할 수 있다.
+처음 실행하면 Neo4j 비밀번호와 기기 토큰을 만들어 Keychain에 저장한다. 서버와 DB는 이 Mac 안에서만 접속할 수 있다. `Ctrl+C`로 끄면 DB도 함께 멈추고 내용은 남는다.
+
+로그인할 때 자동으로 켜려면 [knowledge-graph-client의 `kg service`](https://github.com/Kiim-Miin-Su/knowledge-graph-client#자동-실행-macos)를 쓴다.
 
 ### Notion 연결
 
