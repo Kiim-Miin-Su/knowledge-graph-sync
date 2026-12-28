@@ -1,0 +1,20 @@
+#cloud-config
+# Oracle에서 서버를 만들 때 붙여 넣는다. 비밀값은 넣지 않는다.
+package_update: true
+packages:
+  - docker.io
+  - docker-buildx
+  - docker-compose-v2
+  - git
+  - unattended-upgrades
+write_files:
+  - path: /etc/apt/apt.conf.d/52-auto-reboot
+    content: |
+      Unattended-Upgrade::Automatic-Reboot "true";
+      Unattended-Upgrade::Automatic-Reboot-Time "19:00"; // UTC. 한국 시간 새벽 4시
+  - path: /etc/cron.d/knowledge-graph-backup
+    content: |
+      # UTC 기준. 한국 시간 월요일 새벽 3시
+      0 18 * * 0 ubuntu /home/ubuntu/knowledge-graph-sync/cloud/backup.sh >/dev/null
+runcmd:
+  - usermod -aG docker ubuntu

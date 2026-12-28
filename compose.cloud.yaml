@@ -1,0 +1,22 @@
+# 클라우드 서버에서 compose.yaml에 더해 쓴다. 비밀값은 같은 폴더의 .env에서 읽는다.
+services:
+  neo4j:
+    ports: !reset [] # DB에는 아래 서버만 접속한다
+    logging:
+      driver: local # 로그가 디스크를 채우지 않게 크기를 제한한다
+  server:
+    build: .
+    environment:
+      SPRING_NEO4J_URI: bolt://neo4j:7687
+      SPRING_NEO4J_AUTHENTICATION_PASSWORD: ${NEO4J_PASSWORD:?}
+      DEVICE_TOKEN: ${DEVICE_TOKEN:?}
+      NOTION_TOKEN: ${NOTION_TOKEN:?}
+      NOTION_DATA_SOURCE_ID: ${NOTION_DATA_SOURCE_ID:?}
+    ports:
+      - "127.0.0.1:8080:8080" # 인터넷에 열지 않는다. Mac은 SSH로 접속한다
+    depends_on:
+      neo4j:
+        condition: service_healthy
+    logging:
+      driver: local
+    restart: unless-stopped

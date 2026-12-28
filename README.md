@@ -37,6 +37,29 @@ security add-generic-password -s knowledge-graph -a notion-inbox-id -w
 
 수집함에서 읽는 속성은 제목, `한 줄 메모`, `분야`, `출처 링크`다. 제목 외에는 없어도 된다.
 
+## 실행 (클라우드 서버)
+
+Ubuntu 24.04 서버 한 대에서 Neo4j와 함께 돌린다. 서버를 만들 때 `cloud/cloud-init.yaml`을 붙여 넣으면 Docker와 자동 보안 업데이트가 준비된다. Neo4j와 서버의 포트는 인터넷에 열지 않고 SSH로만 접속한다.
+
+```bash
+# 클라우드 서버에서
+git clone https://github.com/Kiim-Miin-Su/knowledge-graph-sync.git
+# Mac에서. Keychain의 비밀값을 서버의 .env로 보낸다
+cloud/send-secrets.sh ubuntu@서버주소
+# 클라우드 서버에서. 새 버전을 받을 때도 git pull 뒤에 같은 명령을 쓴다
+cd knowledge-graph-sync && docker compose up -d --build
+```
+
+Mac에서는 `ssh -N -L 18080:127.0.0.1:8080 ubuntu@서버주소`를 켜 두고 서버 주소로 `http://127.0.0.1:18080`을 쓴다.
+
+DB 덤프는 매주 서버의 `~/knowledge-graph-backup`에 남는다. 되돌리려면 서버를 멈추고 덤프를 넣는다.
+
+```bash
+docker compose stop
+docker compose run --rm --no-deps -T neo4j neo4j-admin database load neo4j --from-stdin --overwrite-destination=true < 덤프파일
+docker compose start
+```
+
 ## 동작
 
 - Notion 페이지 하나는 항상 노트 하나다. 노트 ID를 페이지 ID에서 만들기 때문에 DB를 새로 만들어도 같다.
