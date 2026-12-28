@@ -1,0 +1,10 @@
+.idea/
+.DS_Store
+.gradle/
+build/
+out/
+
+# 개인 자료와 비밀값은 저장소에 두지 않는다
+.env
+*.db
+application-local.*

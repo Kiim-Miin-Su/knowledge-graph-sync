@@ -1,0 +1,26 @@
+server:
+  address: 127.0.0.1
+  port: 8080
+spring:
+  application:
+    name: knowledge-graph-sync
+  autoconfigure:
+    exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration # 비밀번호 로그인은 쓰지 않는다
+  http:
+    clients:
+      connect-timeout: 10s
+      read-timeout: 30s
+      redirects: dont-follow # Notion 토큰이 다른 주소로 따라가지 않게 한다
+  neo4j:
+    uri: bolt://127.0.0.1:7687
+    authentication:
+      username: neo4j
+  mvc:
+    problemdetails:
+      enabled: true
+notion:
+  base-url: https://api.notion.com
+  interval: 5m
+  quiet-period: 1m
+# 비밀값은 환경 변수로만 받는다:
+# SPRING_NEO4J_AUTHENTICATION_PASSWORD, DEVICE_TOKEN, NOTION_TOKEN, NOTION_DATA_SOURCE_ID
