@@ -1,6 +1,6 @@
 # knowledge-graph-sync
 
-Notion 수집함에 적은 메모를 모아 Mac의 Obsidian으로 전달하는 Spring Boot 서버다. Mac에서 파일을 쓰는 쪽은 [knowledge-graph-client](https://github.com/Kiim-Miin-Su/knowledge-graph-client)다.
+Notion 수집함에 적은 메모를 모아 Mac의 Obsidian으로 전달하고, Mac이 센 학습 현황과 코칭을 브라우저에 보여 주는 Spring Boot 서버다. Mac에서 파일을 읽고 쓰는 쪽은 [knowledge-graph-client](https://github.com/Kiim-Miin-Su/knowledge-graph-client)다.
 
 ```mermaid
 flowchart LR
@@ -9,6 +9,9 @@ flowchart LR
     S <--> D["Neo4j"]
     C["Mac의 kg pull"] -->|"30초마다 새 변경 요청"| S
     C --> O["Obsidian Vault"]
+    O --> L["Mac의 kg learning"]
+    L -->|"바뀌었을 때 센 결과 보내기"| S
+    B["브라우저"] -->|"/learning"| S
 ```
 
 ## 실행 (macOS)
@@ -36,6 +39,10 @@ security add-generic-password -s knowledge-graph -a notion-inbox-id -w
 ```
 
 수집함에서 읽는 속성은 제목, `한 줄 메모`, `분야`, `기록 유형`, `출처 링크`다. 제목 외에는 없어도 된다.
+
+### 학습 코칭 화면
+
+Mac에서 `kg learning send`로 결과를 보내고 `kg learning open`으로 화면을 연다. 화면은 5분 동안 한 번만 쓸 수 있는 링크로 로그인하고, 12시간 동안 쓰지 않으면 다시 로그인한다. 서버를 다시 켜도 다시 로그인한다.
 
 ## 실행 (클라우드 서버)
 
@@ -67,7 +74,8 @@ docker compose start
 - 마지막 수정에서 1분이 지나지 않은 행은 쓰는 중으로 보고 다음 차례에 읽는다.
 - 읽지 못한 행이 있으면 그 행부터 다시 읽는다. 한도 초과나 인증 오류면 멈추고 다음 주기에 이어서 한다.
 - Notion에는 아무것도 쓰지 않는다. 생성형 AI도 호출하지 않는다.
-- 아직 서버에서 Mac으로만 보낸다. Mac에서 쓴 내용은 서버로 올라오지 않는다.
+- 노트는 서버에서 Mac으로만 보낸다. Mac에서 쓴 글은 서버로 올라오지 않는다.
+- 학습 현황은 Mac이 센 결과(등록한 개념의 이름, 날짜, 횟수, 단계)와 AI가 고른 코칭만 받는다. 정해 둔 칸 밖의 값이 있으면 저장하지 않는다. 서버는 다시 계산하지 않고 마지막 결과 하나만 저장한다.
 
 ## API
 
@@ -80,9 +88,21 @@ docker compose start
 | 401 | 토큰이 없거나 틀렸다. |
 | 410 | DB가 새로 만들어져 커서가 맞지 않는다. 커서 없이 처음부터 다시 받는다. |
 
+`PUT /api/v1/learning/snapshot`은 학습 현황 전체를 한 번에 바꾼다. 같은 결과를 다시 보내도 된다.
+
+| 응답 | 뜻 |
+|---|---|
+| 204 | 저장했다. |
+| 400 | 형식이 다르거나 계산한 시각이 미래다. |
+| 401 | 토큰이 없거나 틀렸다. |
+| 409 | 더 새로운 결과가 이미 있다. |
+| 413 | 1MB를 넘는다. |
+
+`POST /api/v1/learning/links`는 화면에 로그인할 일회용 주소를 `path`로 준다. 두 주소 모두 기기 토큰이 필요하고, 화면(`/learning`)은 로그인 쿠키로만 열린다.
+
 ## 구조
 
-`note`(노트와 판), `inbox`(Notion 수집), `sync`(Mac에 전달)는 각각 `presentation`, `application`, `domain`, `infrastructure`로 나눈다. 필요 없는 계층은 만들지 않았다. `identity`는 기기 토큰을 검사한다.
+`note`(노트와 판), `inbox`(Notion 수집), `sync`(Mac에 전달), `learning`(학습 현황과 코칭 화면)은 각각 `presentation`, `application`, `domain`, `infrastructure`로 나눈다. 필요 없는 계층은 만들지 않았다. `identity`는 기기 토큰과 화면 로그인을 맡는다. 화면은 `static/learning`의 HTML, CSS, JavaScript이고 `/learning/data`의 JSON을 그린다.
 
 ## 테스트
 
@@ -90,4 +110,4 @@ docker compose start
 ./gradlew test
 ```
 
-유일성과 동시 저장은 Testcontainers로 띄운 실제 Neo4j에서 검사하므로 Docker가 켜져 있어야 한다. 테스트에는 가짜 메모만 쓴다.
+유일성, 동시 저장, 화면 로그인은 Testcontainers로 띄운 실제 Neo4j에서 검사하므로 Docker가 켜져 있어야 한다. 테스트에는 가짜 메모만 쓴다.

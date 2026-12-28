@@ -1,6 +1,13 @@
 server:
   address: 127.0.0.1
   port: 8080
+  servlet:
+    session:
+      timeout: 12h
+      cookie:
+        name: KG_SESSION # 쿠키는 포트를 가리지 않으므로, 이 Mac의 다른 개발 서버와 겹치지 않는 이름을 쓴다
+        http-only: true
+        same-site: strict
 spring:
   application:
     name: knowledge-graph-sync

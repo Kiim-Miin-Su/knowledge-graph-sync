@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나의 학습 코칭</title>
+<link rel="stylesheet" href="/learning/style.css">
+</head>
+<body>
+<main>
+  <p class="muted small" id="as-of"></p>
+  <p class="notice" id="notice" role="status" hidden></p>
+
+  <div id="content" hidden>
+    <div class="split" id="coach">
+      <article>
+        <p class="muted" id="coach-meta"></p>
+        <h1 id="coach-title"></h1>
+        <div id="coach-body"></div>
+      </article>
+      <aside>
+        <h2 class="minor" id="candidates-title">다른 후보</h2>
+        <ul class="plain" id="candidates"></ul>
+      </aside>
+    </div>
+
+    <section aria-labelledby="history-title">
+      <h2 id="history-title">지금까지의 코칭</h2>
+      <p class="muted" id="history-summary"></p>
+      <div id="history"></div>
+    </section>
+
+    <section aria-labelledby="recent-title">
+      <div class="bar">
+        <h2 id="recent-title"></h2>
+        <div class="segments" role="group" aria-label="기간" id="range"></div>
+      </div>
+      <p class="muted" id="recent-summary"></p>
+      <div class="legend" id="legend"></div>
+      <div class="split">
+        <div>
+          <svg id="graph" role="group" aria-label="주제 연결 그래프"></svg>
+          <p class="muted small">원이 클수록 이 기간에 많이 다룬 주제입니다. 선은 같은 기록에 함께 나온 주제를 잇습니다.</p>
+        </div>
+        <div>
+          <h3>많이 다룬 주제 <span class="muted small">나온 노트와 대화 수</span></h3>
+          <div id="bars"></div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="chats-title">
+      <div class="bar">
+        <h2 id="chats-title"></h2>
+        <button class="outline" id="clear" hidden>모든 주제 보기</button>
+      </div>
+      <div id="chats"></div>
+      <button class="outline" id="more" hidden></button>
+    </section>
+
+    <section aria-labelledby="goals-title" id="goals-section">
+      <div class="split">
+        <div>
+          <h2 id="goals-title"></h2>
+          <div class="scroll"><table id="goals"></table></div>
+        </div>
+        <div>
+          <h2>주마다 새로 남긴 근거</h2>
+          <svg id="weeks" role="group" aria-label="최근 10주 동안 주마다 새로 남긴 근거 수"></svg>
+          <div class="legend" id="weeks-legend"></div>
+        </div>
+      </div>
+      <p class="muted small" id="not-counted"></p>
+    </section>
+  </div>
+</main>
+<div id="tip" aria-hidden="true"></div>
+<script src="/learning/app.js"></script>
+</body>
+</html>
