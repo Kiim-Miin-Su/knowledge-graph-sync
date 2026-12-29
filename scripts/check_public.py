@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 PATHS = [
-    (re.compile(r"(^|/)(Local|Sync)/"), "Vault 폴더의 파일"),
+    (re.compile(r"(^|/)(Notes|Local|Sync)/"), "Vault 폴더의 파일"),
     (re.compile(r"(^|/)n-[^/]+\.md$"), "정식 노트 파일"),
     (re.compile(r"(^|/)\.env($|\.)|\.(db|sqlite3?|pem|key)$"), "비밀 설정이나 로컬 DB"),
 ]
